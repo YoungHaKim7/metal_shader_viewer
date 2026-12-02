@@ -696,7 +696,7 @@ impl Frame {
                 .iter()
                 .map(|v| Vertex::new(v.x * z, v.y * z, Color::rgba(v.r, v.g, v.b, v.a))),
         );
-        let uniform_offset_bytes = self.customs.len() as usize * UNIFORM_CHUNK_FLOATS * 4;
+        let uniform_offset_bytes = self.customs.len();
         if (uniform_offset_bytes as u64 + UNIFORM_CHUNK_FLOATS as u64 * 4) > UNIFORM_BUFFER_BYTES {
             self.verts.truncate(first as usize);
             return;
