@@ -4,4 +4,4 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-metal-cpp-rs = "0.1.0"
+metal-cpp-rs = {git = "https://github.com/YoungHaKim7/metal-cpp-rs.git", rev="97ad73f"}
