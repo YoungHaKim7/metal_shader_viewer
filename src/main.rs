@@ -280,13 +280,23 @@ impl Viewer {
             Color::GRAY,
         );
         let gpu = fit_text(f, 2.0, &format!("GPU: {}", self.gpu), w - 32.0);
-        f.text(w - 16.0 - f.text_width(2.0, &gpu), 40.0, 2.0, &gpu, Color::GRAY);
+        f.text(
+            w - 16.0 - f.text_width(2.0, &gpu),
+            40.0,
+            2.0,
+            &gpu,
+            Color::GRAY,
+        );
 
         // Source panel geometry (used by the header below it as the limit
         // for the left column).
         let pw = SOURCE_PANEL_W.min(w * 0.5);
         let px = w - pw - 16.0;
-        let left_w = if self.show_source { px - 32.0 } else { w - 32.0 };
+        let left_w = if self.show_source {
+            px - 32.0
+        } else {
+            w - 32.0
+        };
 
         let file = fit_text(f, 2.5, &format!("FILE: {}", self.path.display()), left_w);
         f.text(16.0, 44.0, 2.5, &file, Color::rgb(0.75, 0.78, 0.85));
@@ -309,7 +319,11 @@ impl Viewer {
         // Error / waiting panel.
         let panel: Option<(Vec<String>, Color, Color, Color)> = match &self.status {
             Status::Failed(msg) => {
-                let panel_w = if self.show_source { px - 32.0 } else { w - 32.0 };
+                let panel_w = if self.show_source {
+                    px - 32.0
+                } else {
+                    w - 32.0
+                };
                 let mut lines = Vec::new();
                 push_wrapped(f, ERROR_SIZE, panel_w - 24.0, msg, &mut lines);
                 Some((
@@ -320,7 +334,11 @@ impl Viewer {
                 ))
             }
             Status::Waiting(msg) => {
-                let panel_w = if self.show_source { px - 32.0 } else { w - 32.0 };
+                let panel_w = if self.show_source {
+                    px - 32.0
+                } else {
+                    w - 32.0
+                };
                 let mut lines = Vec::new();
                 push_wrapped(f, ERROR_SIZE, panel_w - 24.0, msg, &mut lines);
                 Some((
@@ -333,7 +351,11 @@ impl Viewer {
             Status::Ready { .. } => None,
         };
         if let Some((lines, bg, border, text_color)) = panel {
-            let panel_w = if self.show_source { px - 32.0 } else { w - 32.0 };
+            let panel_w = if self.show_source {
+                px - 32.0
+            } else {
+                w - 32.0
+            };
             let y = 84.0;
             let adv = FONT_LINE * ERROR_SIZE;
             let max_lines = (((h - 46.0 - y - 10.0) / adv) as usize).clamp(1, 16);
@@ -352,7 +374,13 @@ impl Viewer {
                 &frame_quad_verts(16.0, y, panel_w, ph, 1.0, border),
             );
             for (i, line) in shown.iter().enumerate() {
-                f.text(28.0, y + 10.0 + i as f32 * adv, ERROR_SIZE, line, text_color);
+                f.text(
+                    28.0,
+                    y + 10.0 + i as f32 * adv,
+                    ERROR_SIZE,
+                    line,
+                    text_color,
+                );
             }
         }
 
@@ -376,7 +404,13 @@ impl Viewer {
                 .map(|s| s.to_string_lossy().into_owned())
                 .unwrap_or_else(|| self.path.display().to_string());
             let title = fit_text(f, 2.0, &format!("SOURCE - {file_name}"), pw - 24.0);
-            f.text(px + 12.0, py + 8.0, 2.0, &title, Color::rgb(0.55, 0.62, 0.80));
+            f.text(
+                px + 12.0,
+                py + 8.0,
+                2.0,
+                &title,
+                Color::rgb(0.55, 0.62, 0.80),
+            );
 
             if self.source.is_empty() {
                 f.text(
@@ -397,7 +431,9 @@ impl Viewer {
                 let avail_w = (px + pw - 12.0 - code_x).max(24.0);
                 for row in 0..visible {
                     let i = self.scroll + row;
-                    let Some(line) = self.source.get(i) else { break };
+                    let Some(line) = self.source.get(i) else {
+                        break;
+                    };
                     let y = y0 + row as f32 * adv;
                     let num = format!("{:>4}", i + 1);
                     f.text(px + 12.0, y, CODE_SIZE, &num, Color::rgb(0.38, 0.45, 0.62));
@@ -481,17 +517,26 @@ unsafe fn compile_pipeline(
                 "no vertex function found in the compiled library.\n\
                  Declare one as `vertex <ReturnType> name(...)`.\n\
                  functions in library: {}",
-                if names.is_empty() { none() } else { names.join(", ") }
+                if names.is_empty() {
+                    none()
+                } else {
+                    names.join(", ")
+                }
             )
         })?;
-        let fragment_name = choose_function(&fragment_scan, &names, "fragment").ok_or_else(|| {
-            format!(
-                "no fragment function found in the compiled library.\n\
+        let fragment_name =
+            choose_function(&fragment_scan, &names, "fragment").ok_or_else(|| {
+                format!(
+                    "no fragment function found in the compiled library.\n\
                  Declare one as `fragment <ReturnType> name(...)`.\n\
                  functions in library: {}",
-                if names.is_empty() { none() } else { names.join(", ") }
-            )
-        })?;
+                    if names.is_empty() {
+                        none()
+                    } else {
+                        names.join(", ")
+                    }
+                )
+            })?;
 
         let vertex_fn = library.newFunction(NSString::from_str(&vertex_name).as_ref());
         let fragment_fn = library.newFunction(NSString::from_str(&fragment_name).as_ref());
@@ -743,7 +788,13 @@ fn frame_quad_verts(x: f32, y: f32, w: f32, h: f32, border: f32, c: Color) -> Ve
     v.extend(quad_verts(x, y, w, border, c));
     v.extend(quad_verts(x, y + h - border, w, border, c));
     v.extend(quad_verts(x, y + border, border, h - 2.0 * border, c));
-    v.extend(quad_verts(x + w - border, y + border, border, h - 2.0 * border, c));
+    v.extend(quad_verts(
+        x + w - border,
+        y + border,
+        border,
+        h - 2.0 * border,
+        c,
+    ));
     v
 }
 
